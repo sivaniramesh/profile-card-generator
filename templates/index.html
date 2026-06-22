@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Profile Card Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container { display: flex; gap: 40px; flex-wrap: wrap; justify-content: center; }
+        .form-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            max-width: 400px;
+        }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .profile-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            display: none;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .profile-card.active { display: block; }
+        .profile-image {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 4px solid #667eea;
+            object-fit: cover;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Input Form -->
+        <div class="form-section">
+            <h1>🎨 Create Profile Card</h1>
+            <form id="profileForm">
+                <div class="form-group">
+                    <label>Name *</label>
+                    <input type="text" id="name" required>
+                </div>
+                <div class="form-group">
+                    <label>Bio *</label>
+                    <textarea id="bio" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Image URL</label>
+                    <input type="url" id="imageUrl">
+                </div>
+                <button type="submit" class="submit-btn">Generate Card</button>
+            </form>
+        </div>
+
+        <!-- Profile Card Output -->
+        <div class="profile-card" id="profileCard">
+            <img class="profile-image" id="cardImage" src="">
+            <h2 id="cardName"></h2>
+            <p id="cardBio"></p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('profileForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Collect form data
+            const formData = {
+                name: document.getElementById('name').value,
+                bio: document.getElementById('bio').value,
+                imageUrl: document.getElementById('imageUrl').value || 'https://via.placeholder.com/150'
+            };
+            
+            // Send POST request to backend ★ KEY STEP ★
+            const response = await fetch('/api/create-profile', {
+                method: 'POST',                    // POST method
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(formData)     // Send data as JSON
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                // Display the profile card with backend-returned data
+                document.getElementById('cardName').textContent = result.data.name;
+                document.getElementById('cardBio').textContent = result.data.bio;
+                document.getElementById('cardImage').src = result.data.imageUrl;
+                document.getElementById('profileCard').classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>
